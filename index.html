@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#35101f"><link rel="manifest" href="manifest.webmanifest">
+<title>RIYA'S TASK & TROLLEY</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brandmark">♛</div>
+  <div><div class="brand">RIYA'S TASK & TROLLEY</div><div class="tag">Plan Your Tasks. Fill Your Trolley. Simplify Your Day.</div></div>
+  <button id="editToggle" class="goldbtn">Edit</button>
+</header>
+<main>
+  <section class="selector">
+    <div class="field"><label for="week">WEEK</label><select id="week"></select></div>
+    <div class="field"><label for="day">DAY</label><select id="day"></select></div>
+  </section>
+  <div class="dateLine" id="dayTitle"></div>
+  <div id="editNotice" class="editnotice" hidden>Edit mode is ON — add, change or remove items below.</div>
+  <section class="panel"><h2>Preparation Reminders</h2><div id="prep" class="items"></div><div class="editor" id="prepEditor" hidden><input id="prepInput" placeholder="Add preparation reminder"><button data-add="prep">Add</button></div></section>
+  <section class="panel"><h2>Grocery Buying Checklist</h2>
+    <h3>Special Essentials</h3><div id="special" class="items"></div><div class="editor" id="specialEditor" hidden><input id="specialInput" placeholder="Add special essential"><button data-add="special">Add</button></div>
+    <h3>General Essentials</h3><div id="general" class="items"></div><div class="editor" id="generalEditor" hidden><input id="generalInput" placeholder="Add general essential"><button data-add="general">Add</button></div>
+  </section>
+  <footer>Changes are saved on this phone. This build works offline after its first load.</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
