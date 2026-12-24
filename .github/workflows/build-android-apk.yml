@@ -4,41 +4,37 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'android/**'
+      - 'RIYAS_TASK_TROLLEY_ANDROID_ALARMS_SOURCE.zip'
       - '.github/workflows/build-android-apk.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Extract Android project
+        run: unzip -o RIYAS_TASK_TROLLEY_ANDROID_ALARMS_SOURCE.zip -d .
+
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK components
+      - name: Install Android SDK
         run: |
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Download Gradle
+      - name: Build APK
         run: |
           curl -L https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.7/bin/gradle -p android --no-daemon assembleDebug
 
-      - name: Build debug APK
-        run: /tmp/gradle-8.7/bin/gradle -p android --no-daemon assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: RIYA-TASK-AND-TROLLEY-debug-apk
+          name: RIYA-TASK-TROLLEY-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
