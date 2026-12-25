@@ -7,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'android.zip'
+      - 'RIYA_TASK_TROLLEY_ROYAL_EDITION_TWO_SNOOZE_SOURCE.zip'
       - '.github/workflows/build-android-apk.yml'
 
 permissions:
@@ -21,35 +21,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Android ZIP
+      - name: Verify latest source ZIP
         run: |
-          test -f android.zip
-          unzip -t android.zip
+          SOURCE="RIYA_TASK_TROLLEY_ROYAL_EDITION_TWO_SNOOZE_SOURCE.zip"
+          test -f "$SOURCE"
+          unzip -t "$SOURCE"
 
       - name: Extract Android project
         run: |
           mkdir -p extracted
-          unzip -o android.zip -d extracted
+          unzip -o RIYA_TASK_TROLLEY_ROYAL_EDITION_TWO_SNOOZE_SOURCE.zip -d extracted
 
-          # Locate the Android project directory
-          ANDROID_DIR=$(find extracted -type f -name settings.gradle \
-            -not -path '*/.gradle/*' \
-            -printf '%h\n' | head -n 1)
+          ANDROID_DIR=$(find extracted -type f -name settings.gradle -printf '%h\n' | head -n 1)
 
           if [ -z "$ANDROID_DIR" ]; then
-            echo "ERROR: settings.gradle not found"
-            exit 1
+            ANDROID_DIR=$(find extracted -type f -name settings.gradle.kts -printf '%h\n' | head -n 1)
           fi
 
-          echo "Android project found at: $ANDROID_DIR"
-
-          test -f "$ANDROID_DIR/app/build.gradle"
+          test -n "$ANDROID_DIR"
+          test -f "$ANDROID_DIR/app/build.gradle" || test -f "$ANDROID_DIR/app/build.gradle.kts"
 
           mkdir -p android
           cp -a "$ANDROID_DIR"/. android/
-
-          test -f android/settings.gradle
-          test -f android/app/build.gradle
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -63,39 +56,27 @@ jobs:
       - name: Install SDK components
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle 8.7
         run: |
           wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -q gradle-8.7-bin.zip -d /tmp
 
-      - name: Check Gradle configuration
-        run: |
-          /tmp/gradle-8.7/bin/gradle \
-            -p android --version
-
       - name: Build APK
         run: |
-          /tmp/gradle-8.7/bin/gradle \
-            -p android \
-            --no-daemon \
-            --stacktrace \
-            assembleDebug
+          /tmp/gradle-8.7/bin/gradle -p android --no-daemon --stacktrace assembleDebug
 
       - name: Verify APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-
           test -f "$APK"
           ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RIYA-TASK-TROLLEY-ROYAL-EDITION-APK
+          name: RIYA-TASK-TROLLEY-TWO-SNOOZE-ROYAL-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
