@@ -28,7 +28,26 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -o android.zip -d .
+          mkdir -p extracted
+          unzip -o android.zip -d extracted
+
+          # Locate the Android project directory
+          ANDROID_DIR=$(find extracted -type f -name settings.gradle \
+            -not -path '*/.gradle/*' \
+            -printf '%h\n' | head -n 1)
+
+          if [ -z "$ANDROID_DIR" ]; then
+            echo "ERROR: settings.gradle not found"
+            exit 1
+          fi
+
+          echo "Android project found at: $ANDROID_DIR"
+
+          test -f "$ANDROID_DIR/app/build.gradle"
+
+          mkdir -p android
+          cp -a "$ANDROID_DIR"/. android/
+
           test -f android/settings.gradle
           test -f android/app/build.gradle
 
@@ -43,22 +62,35 @@ jobs:
 
       - name: Install SDK components
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Install Gradle 8.7
         run: |
           wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -q gradle-8.7-bin.zip -d /tmp
 
+      - name: Check Gradle configuration
+        run: |
+          /tmp/gradle-8.7/bin/gradle \
+            -p android --version
+
       - name: Build APK
         run: |
-          /tmp/gradle-8.7/bin/gradle -p android --no-daemon assembleDebug
+          /tmp/gradle-8.7/bin/gradle \
+            -p android \
+            --no-daemon \
+            --stacktrace \
+            assembleDebug
 
       - name: Verify APK
         run: |
-          test -f android/app/build/outputs/apk/debug/app-debug.apk
-          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+
+          test -f "$APK"
+          ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
