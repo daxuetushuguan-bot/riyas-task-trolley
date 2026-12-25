@@ -1,5 +1,5 @@
 
-name: "RIYA'S TASK & TROLLEY – ROYAL EDITION | APK BUILD"
+name: "YAYA – ROYAL EDITION | APK BUILD"
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify latest source ZIP
+      - name: Verify source ZIP
         run: |
           SOURCE="RIYA_TASK_TROLLEY_ROYAL_EDITION_TWO_SNOOZE_SOURCE.zip"
           test -f "$SOURCE"
@@ -32,14 +32,17 @@ jobs:
           mkdir -p extracted
           unzip -o RIYA_TASK_TROLLEY_ROYAL_EDITION_TWO_SNOOZE_SOURCE.zip -d extracted
 
-          ANDROID_DIR=$(find extracted -type f -name settings.gradle -printf '%h\n' | head -n 1)
+          ANDROID_DIR=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -printf '%h\n' | head -n 1)
 
           if [ -z "$ANDROID_DIR" ]; then
-            ANDROID_DIR=$(find extracted -type f -name settings.gradle.kts -printf '%h\n' | head -n 1)
+            echo "ERROR: Android Gradle settings file not found."
+            exit 1
           fi
 
-          test -n "$ANDROID_DIR"
-          test -f "$ANDROID_DIR/app/build.gradle" || test -f "$ANDROID_DIR/app/build.gradle.kts"
+          if [ ! -f "$ANDROID_DIR/app/build.gradle" ] && [ ! -f "$ANDROID_DIR/app/build.gradle.kts" ]; then
+            echo "ERROR: Android app module build file not found."
+            exit 1
+          fi
 
           mkdir -p android
           cp -a "$ANDROID_DIR"/. android/
@@ -53,30 +56,33 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install SDK components
+      - name: Install Android SDK components
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle 8.7
         run: |
           wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -q gradle-8.7-bin.zip -d /tmp
 
-      - name: Build APK
+      - name: Build debug APK
         run: |
           /tmp/gradle-8.7/bin/gradle -p android --no-daemon --stacktrace assembleDebug
 
       - name: Verify APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK was not generated."
+            exit 1
+          fi
           ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RIYA-TASK-TROLLEY-TWO-SNOOZE-ROYAL-APK
+          name: YAYA-ROYAL-EDITION-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
