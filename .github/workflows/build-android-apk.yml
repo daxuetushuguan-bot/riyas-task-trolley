@@ -1,5 +1,4 @@
-
-name: Build RIYA Task & Trolley APK – Royal Edition
+name: "RIYA'S TASK & TROLLEY – ROYAL EDITION | APK BUILD"
 
 on:
   workflow_dispatch:
