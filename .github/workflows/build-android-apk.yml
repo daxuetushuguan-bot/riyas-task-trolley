@@ -7,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'android/**'
+      - 'android.zip'
       - '.github/workflows/build-android-apk.yml'
 
 permissions:
@@ -18,8 +18,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Verify Android ZIP
+        run: |
+          test -f android.zip
+          unzip -t android.zip
+
+      - name: Extract Android project
+        run: |
+          unzip -o android.zip -d .
+          test -f android/settings.gradle
+          test -f android/app/build.gradle
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -27,32 +38,32 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK components
+      - name: Install SDK components
         run: |
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle 8.7
         run: |
-          curl -L https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
-          unzip -q /tmp/gradle.zip -d /tmp
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip -d /tmp
 
-      - name: Verify Android project
-        run: |
-          test -f android/settings.gradle
-          test -f android/app/build.gradle
-
-      - name: Build debug APK
+      - name: Build APK
         run: |
           /tmp/gradle-8.7/bin/gradle -p android --no-daemon assembleDebug
+
+      - name: Verify APK
+        run: |
+          test -f android/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RIYA-TASK-AND-TROLLEY-debug-apk
+          name: RIYA-TASK-TROLLEY-ROYAL-EDITION-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
