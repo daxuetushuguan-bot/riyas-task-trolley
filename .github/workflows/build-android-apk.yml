@@ -1,11 +1,10 @@
-
-name: Build RIYA Task & Trolley APK
+name: Build RIYA Task & Trolley APK – Royal Edition
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'RIYAS_TASK_TROLLEY_ANDROID_ALARMS_SOURCE.zip'
+      - 'RIYA_TASK_TROLLEY_ROYAL_EDITION_CONSOLIDATED_SPLASH_SOURCE.zip'
       - '.github/workflows/build-android-apk.yml'
 
 jobs:
@@ -16,9 +15,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android source
+      - name: Extract Royal Edition Android source
         run: |
-          unzip -o RIYAS_TASK_TROLLEY_ANDROID_ALARMS_SOURCE.zip -d .
+          unzip -o RIYA_TASK_TROLLEY_ROYAL_EDITION_CONSOLIDATED_SPLASH_SOURCE.zip -d .
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -44,5 +43,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RIYA-TASK-TROLLEY-APK
+          name: RIYA-TASK-TROLLEY-ROYAL-EDITION-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
